@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avilo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #111411;
+      --bg-sidebar: #141814;
+      --bg-card: #181C18;
+      --bg-elevated: #1F241F;
+      --border-hairline: #2C332B;
+      --text-alabaster: #EFECE6;
+      --text-muted: #9BA398;
+      --text-subtle: #6F776D;
+      --accent-moss: #4A7C59;
+      --accent-amber: #D9B375;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-alabaster);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Scrollbar oscuro sutil */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2C332B; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3E483D; }
+
+    /* Transiciones y entrada suave */
+    .fade-in {
+      animation: fadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Transiciones de pestañas (entrar y salir) */
+    #app-content {
+      will-change: opacity, transform;
+      transform-origin: center top;
+    }
+    .tab-exit {
+      opacity: 0;
+      transform: translateY(6px) scale(0.99);
+      transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    .tab-enter {
+      animation: tabEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Micro-animación suave para modales (abrir y cerrar) */
+    #modal-overlay {
+      opacity: 0;
+      transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #modal-overlay.modal-open {
+      opacity: 1;
+    }
+    #modal-box {
+      transform: translateY(8px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #modal-overlay.modal-open #modal-box {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Acordeón suave con opacidad */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Probeta líquida */
+    .liquid-rect {
+      transition: y 0.65s cubic-bezier(0.22, 1, 0.36, 1), height 0.65s cubic-bezier(0.22, 1, 0.36, 1), fill 0.3s ease;
+    }
+    @keyframes waveShift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-24px); }
+    }
+    .wave-anim {
+      animation: waveShift 3.2s linear infinite;
+    }
+
+    /* Navegación activa */
+    .nav-btn {
+      border: 1px solid transparent;
+      transition: background 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, color 0.2s ease, transform 0.18s ease;
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(74, 124, 89, 0.22) 0%, rgba(74, 124, 89, 0.08) 100%);
+      border: 1px solid rgba(74, 124, 89, 0.38);
+      color: var(--text-alabaster);
+      font-weight: 600;
+    }
+    .nav-btn-mobile {
+      transition: color 0.2s ease, transform 0.18s ease;
+    }
+    .nav-btn-mobile.active {
+      color: #D9B375;
+      font-weight: 600;
+    }
+    .nav-btn-mobile.active .nav-icon-wrap {
+      background-color: rgba(74, 124, 89, 0.22);
+      border: 1px solid rgba(74, 124, 89, 0.42);
+    }
+    .nav-icon-wrap {
+      border: 1px solid transparent;
+      transition: background-color 0.24s ease, border-color 0.24s ease, transform 0.2s ease;
+    }
+
+    /* Checkbox personalizado oscuro */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 999px;
+      border: 1.8px solid #4A5449;
+      background: #141814;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: all 0.18s ease;
+    }
+    .custom-check::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      transform: scale(0);
+      transition: 0.15s transform ease-in-out;
+      background-color: #111411;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .custom-check:checked {
+      background-color: var(--check-color, #4A7C59);
+      border-color: var(--check-color, #4A7C59);
+    }
+    .custom-check:checked::before {
+      transform: scale(1);
+    }
+
+    /* Respeto a prefers-reduced-motion por accesibilidad */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- ==================== BARRA LATERAL ESCRITORIO ==================== -->
+  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 md:fixed md:inset-y-0 bg-[#141814]/95 backdrop-blur border-r border-[#2C332B] px-5 py-7 z-30">
+    <div class="flex items-center gap-3 px-2 mb-9">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4A7C59] to-[#2D4F3E] flex items-center justify-center shadow-md border border-[#5D946D]/40">
+        <svg class="w-5 h-5 text-[#EFECE6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-serif-editorial text-xl font-semibold tracking-tight text-[#EFECE6] leading-none">Avilo</h1>
+      </div>
+    </div>
+
+    <nav id="desktop-nav" class="flex-1 space-y-1.5" aria-label="Menú principal"></nav>
+
+    <div class="mt-auto pt-5 border-t border-[#2C332B] px-2">
+      <p id="sidebar-date" class="text-xs text-[#9BA398] font-medium capitalize"></p>
+      <p class="text-[11px] text-[#6F776D] mt-1">Guardado automáticamente en este dispositivo</p>
+    </div>
+  </aside>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 md:ml-64 lg:ml-72 pb-28 md:pb-12 min-h-screen">
+    <!-- Cabecera móvil -->
+    <header class="md:hidden sticky top-0 z-20 bg-[#141814]/95 backdrop-blur border-b border-[#2C332B] px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4A7C59] to-[#2D4F3E] flex items-center justify-center border border-[#5D946D]/40">
+          <svg class="w-4 h-4 text-[#EFECE6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </div>
+        <span class="font-serif-editorial text-lg font-semibold text-[#EFECE6]">Avilo</span>
+      </div>
+      <span id="mobile-header-label" class="text-xs font-medium text-[#D9B375] uppercase tracking-wider">Principal</span>
+    </header>
+
+    <div id="app-content" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-10 tab-enter"></div>
+  </main>
+
+  <!-- ==================== BARRA INFERIOR MÓVIL ==================== -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#141814]/95 backdrop-blur border-t border-[#2C332B] px-1.5 py-1.5 flex items-center justify-around shadow-[0_-8px_24px_rgba(0,0,0,0.4)]" aria-label="Menú inferior"></nav>
+
+  <!-- ==================== MODAL REUTILIZABLE ==================== -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-[3px] p-4">
+    <div id="modal-box" class="bg-[#181C18] w-full max-w-lg rounded-3xl border border-[#2C332B] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#2C332B]">
+        <h3 id="modal-title" class="font-serif-editorial text-xl font-semibold text-[#EFECE6]"></h3>
+        <button onclick="closeModal()" class="p-2 rounded-full hover:bg-[#1F241F] text-[#9BA398] transition" aria-label="Cerrar">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 hidden bg-[#232A23] text-[#EFECE6] border border-[#3B473B] text-sm px-4 py-2.5 rounded-2xl shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES, PALETA BOTÁNICA Y MENÚ
+    // =========================================================================
+    const STORAGE_KEY = 'mi_tiempo_oscuro_v1';
+
+    // Secciones de Hábitos (exactamente 4, tonos adaptados a fondo oscuro)
+    const HABIT_SECTIONS = [
+      { id: 'estudios',  name: 'Estudios',  color: '#6BA1D6', bg: 'rgba(107, 161, 214, 0.10)', border: 'rgba(107, 161, 214, 0.28)' },
+      { id: 'deporte',   name: 'Deporte',   color: '#E07A57', bg: 'rgba(224, 122, 87, 0.10)',  border: 'rgba(224, 122, 87, 0.28)' },
+      { id: 'bienestar', name: 'Bienestar', color: '#7FA874', bg: 'rgba(127, 168, 116, 0.10)', border: 'rgba(127, 168, 116, 0.28)' },
+      { id: 'proyectos', name: 'Proyectos', color: '#D9B375', bg: 'rgba(217, 179, 117, 0.10)', border: 'rgba(217, 179, 117, 0.28)' }
+    ];
+
+    const FREQUENCIES = [
+      { id: 'diario',   label: 'Diario' },
+      { id: 'semana',   label: 'Entre semana (L-V)' },
+      { id: 'finde',    label: 'Fines de semana (S-D)' },
+      { id: 'alternos', label: 'Días alternos' }
+    ];
+
+    // Ramas principales del Árbol de la Vida (paleta verde y otoñal luminosa en oscuro)
+    const TREE_BRANCHES = [
+      { key: 'social',    name: 'Social',    color: '#D6735B', light: 'rgba(214, 115, 91, 0.16)' }, // Terracota
+      { key: 'estudios',  name: 'Estudios',  color: '#5B9A6E', light: 'rgba(91, 154, 110, 0.16)' }, // Verde bosque
+      { key: 'bienestar', name: 'Bienestar', color: '#9AB056', light: 'rgba(154, 176, 86, 0.16)' }, // Oliva
+      { key: 'proyectos', name: 'Proyectos', color: '#DFAB51', light: 'rgba(223, 171, 81, 0.16)' }  // Ámbar
+    ];
+
+    const QUICK_EMOJIS = [
+      '🎯','🌱','📚','🏃','🎨','💡','🧘','🚀','🎵','💪','🌍','🎓',
+      '💻','✍️','🌿','☀️','⭐','🔥','💎','🏆','🧠','❤️','📅','✨',
+      '🍎','🚴','🏊','📖','🎸','🏠','💰','🧩','🔬','🌸','🍵','⛰️'
+    ];
+
+    const LIQUID_COLORS = [
+      { name: 'Verde bosque', hex: '#5B9A6E' },
+      { name: 'Oliva',        hex: '#9AB056' },
+      { name: 'Azul petróleo',hex: '#6BA1D6' },
+      { name: 'Terracota',    hex: '#D6735B' },
+      { name: 'Ámbar',        hex: '#DFAB51' },
+      { name: 'Ocre',         hex: '#C9894E' },
+      { name: 'Salvia',       hex: '#7FA874' },
+      { name: 'Ciruela suave',hex: '#B07B95' }
+    ];
+
+    // Orden exacto del menú (SIN Diario)
+    const NAV_ITEMS = [
+      {
+        id: 'principal',
+        label: 'Principal',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/><path d="M9 21v-6h6v6"/></svg>`
+      },
+      {
+        id: 'tareas',
+        label: 'Tareas',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9l2 2 4-4"/><path d="M8 15h8"/></svg>`
+      },
+      {
+        id: 'habitos',
+        label: 'Hábitos',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3.2-6.9"/><path d="M21 4v5h-5"/><path d="M9 12l2 2 4-4"/></svg>`
+      },
+      {
+        id: 'objetivos',
+        label: 'Objetivos',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`
+      },
+      {
+        id: 'calendario',
+        label: 'Calendario',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>`
+      },
+      {
+        id: 'arbol',
+        label: 'Árbol',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21v-8"/>
+          <path d="M9 21h6"/>
+          <path d="M12 16l-3-2.5"/>
+          <path d="M12 15l3-2.5"/>
+          <path d="M12 3C8.5 3 6.5 5.2 6.5 7.7c0 .3 0 .6.1.9C5 9.2 4 10.6 4 12.2 4 14.3 5.8 16 8 16h8c2.2 0 4-1.7 4-3.8 0-1.6-1-3-2.6-3.6.1-.3.1-.6.1-.9C17.5 5.2 15.5 3 12 3z"/>
+        </svg>`
+      },
+      {
+        id: 'historial',
+        label: 'Historial',
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // UTILIDADES DE FECHA Y DATOS
+    // =========================================================================
+    function getTodayISO() {
+      return formatDateISO(new Date());
+    }
+
+    function formatDateISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getLast7Days() {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push({
+          iso: formatDateISO(d),
+          letter: ['D', 'L', 'M', 'X', 'J', 'V', 'S'][d.getDay()],
+          num: d.getDate()
+        });
+      }
+      return days;
+    }
+
+    function isHabitDueToday(habit, dateObj = new Date()) {
+      const dow = dateObj.getDay();
+      if (habit.frequency === 'semana') return dow >= 1 && dow <= 5;
+      if (habit.frequency === 'finde') return dow === 0 || dow === 6;
+      if (habit.frequency === 'alternos') return Math.floor(dateObj.getTime() / 86400000) % 2 === 0;
+      return true;
+    }
+
+    // Elimina hábitos cuya fecha de fin ya ha llegado o pasado (YYYY-MM-DD)
+    function purgeExpiredHabits() {
+      if (!Array.isArray(state.habits)) return false;
+      const today = getTodayISO();
+      const before = state.habits.length;
+      state.habits = state.habits.filter(h => !h.endDate || h.endDate > today);
+      if (state.habits.length !== before) {
+        saveState();
+        return true;
+      }
+      return false;
+    }
+
+    function getSectionMeta(id) {
+      return HABIT_SECTIONS.find(s => s.id === id) || HABIT_SECTIONS[0];
+    }
+
+    function getFreqLabel(id) {
+      const f = FREQUENCIES.find(x => x.id === id);
+      return f ? f.label : 'Diario';
+    }
+
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // ESTADO INICIAL Y PERSISTENCIA
+    // =========================================================================
+    function createSeedData() {
+      const today = getTodayISO();
+      const dMinus = (n) => {
+        const d = new Date();
+        d.setDate(d.getDate() - n);
+        return formatDateISO(d);
+      };
+
+      return {
+        tasks: [
+          { id: uid(), title: 'Revisar apuntes de la semana', section: 'estudios', completed: false, createdAt: today },
+          { id: uid(), title: 'Preparar la bolsa de entrenamiento', section: 'deporte', completed: true, createdAt: today },
+          { id: uid(), title: 'Hacer lista de la compra saludable', section: 'bienestar', completed: false, createdAt: today }
+        ],
+        habits: [
+          {
+            id: uid(),
+            title: 'Leer 25 minutos',
+            section: 'estudios',
+            frequency: 'diario',
+            history: { [dMinus(1)]: true, [dMinus(2)]: true, [dMinus(3)]: true, [dMinus(5)]: true }
+          },
+          {
+            id: uid(),
+            title: 'Caminar 8.000 pasos',
+            section: 'deporte',
+            frequency: 'diario',
+            history: { [dMinus(1)]: true, [dMinus(2)]: false, [dMinus(3)]: true, [dMinus(4)]: true }
+          },
+          {
+            id: uid(),
+            title: 'Respiración o meditación 10 min',
+            section: 'bienestar',
+            frequency: 'diario',
+            history: { [dMinus(1)]: true, [dMinus(2)]: true, [dMinus(4)]: true }
+          },
+          {
+            id: uid(),
+            title: 'Avanzar 1 bloque en mi proyecto',
+            section: 'proyectos',
+            frequency: 'semana',
+            history: { [dMinus(1)]: true, [dMinus(3)]: true }
+          }
+        ],
+        goals: [
+          {
+            id: uid(),
+            title: 'Dominar Inglés B2',
+            emoji: '📚',
+            color: '#6BA1D6',
+            subgoals: [
+              {
+                id: uid(),
+                title: 'Vocabulario esencial',
+                description: 'Aprender 200 palabras clave para conversaciones cotidianas.',
+                completed: true,
+                microsteps: [
+                  { id: uid(), title: 'Crear mazo de flashcards', completed: true },
+                  { id: uid(), title: 'Repasar bloque 1 (50 palabras)', completed: true }
+                ]
+              },
+              {
+                id: uid(),
+                title: 'Práctica de Listening',
+                description: 'Escuchar podcasts cortos sin subtítulos 3 veces por semana.',
+                completed: false,
+                microsteps: [
+                  { id: uid(), title: 'Elegir 2 podcasts favoritos', completed: true },
+                  { id: uid(), title: 'Completar 5 episodios', completed: false }
+                ]
+              },
+              {
+                id: uid(),
+                title: 'Hacer un simulacro de examen',
+                description: '',
+                completed: false,
+                microsteps: []
+              }
+            ]
+          },
+          {
+            id: uid(),
+            title: 'Correr 5K con calma',
+            emoji: '🏃',
+            color: '#D6735B',
+            subgoals: [
+              {
+                id: uid(),
+                title: 'Constancia las primeras 2 semanas',
+                description: 'Alternar caminata y trote suave.',
+                completed: true,
+                microsteps: []
+              },
+              {
+                id: uid(),
+                title: 'Correr 3 km seguidos',
+                description: 'Mantener un ritmo cómodo y respirar bien.',
+                completed: false,
+                microsteps: []
+              }
+            ]
+          }
+        ],
+        events: [
+          { id: uid(), date: today, title: 'Revisión tranquila de objetivos', note: 'Ajustar prioridades de la semana' },
+          { id: uid(), date: dMinus(-2), title: 'Café con amigos', note: '18:00 en la cafetería del parque' }
+        ],
+        // Registro de tiempo diario (en minutos) por sección
+        timeLogs: {
+          [today]: { estudios: 120, deporte: 60, bienestar: 45, proyectos: 90 }
+        },
+        tree: {
+          social: [
+            { id: uid(), name: 'Familia', children: [{ id: uid(), name: 'Comida domingo', children: [] }] },
+            { id: uid(), name: 'Amistades', children: [] }
+          ],
+          estudios: [
+            { id: uid(), name: 'Idiomas', children: [{ id: uid(), name: 'Inglés B2', children: [] }] },
+            { id: uid(), name: 'Lectura', children: [] }
+          ],
+          bienestar: [
+            { id: uid(), name: 'Cuerpo', children: [{ id: uid(), name: 'Descanso 8h', children: [] }] },
+            { id: uid(), name: 'Mente', children: [] }
+          ],
+          proyectos: [
+            { id: uid(), name: 'Web personal', children: [{ id: uid(), name: 'Diseño limpio', children: [] }] }
+          ]
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('No se pudo leer localStorage:', e);
+      }
+      const seed = createSeedData();
+      saveState(seed);
+      return seed;
+    }
+
+    function saveState(data = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    let state = loadState();
+    let currentTab = 'principal';
+
+    // Estado efímero: Principal y Árbol siempre empiezan cerrados por defecto
+    let homeAccordions = { tareas: false, habitos: false, objetivos: false, eventos: false };
+    let treeCardsOpen = { social: false, estudios: false, bienestar: false, proyectos: false };
+    let calendarMonth = new Date().getMonth();
+    let calendarYear = new Date().getFullYear();
+    let selectedCalendarDate = getTodayISO();
+
+    // =========================================================================
+    // PROGRESO DE OBJETIVOS (PROBETAS DE CRISTAL CON BRILLO OSCURO)
+    // =========================================================================
+    function calcGoalProgress(goal) {
+      const subs = goal.subgoals || [];
+      if (subs.length === 0) return { pct: 0, done: 0, total: 0 };
+
+      let totalWeight = 0;
+      let doneWeight = 0;
+
+      subs.forEach(sg => {
+        const micros = sg.microsteps || [];
+        if (micros.length > 0) {
+          totalWeight += micros.length;
+          doneWeight += micros.filter(m => m.completed).length;
+        } else {
+          totalWeight += 1;
+          doneWeight += sg.completed ? 1 : 0;
+        }
+      });
+
+      const pct = totalWeight === 0 ? 0 : Math.round((doneWeight / totalWeight) * 100);
+      return { pct, done: doneWeight, total: totalWeight };
+    }
+
+    function renderTestTubeSVG(pct, color, idSuffix, compact = false) {
+      const w = compact ? 38 : 68;
+      const h = compact ? 74 : 156;
+      const clipId = `tube-clip-${idSuffix}`;
+      const maxLiquidH = 114;
+      const liquidTopBase = 24;
+      const liquidH = Math.max(0, (pct / 100) * maxLiquidH);
+      const liquidY = liquidTopBase + (maxLiquidH - liquidH);
+
+      return `
+        <svg viewBox="0 0 68 156" width="${w}" height="${h}" class="shrink-0 select-none" style="filter:drop-shadow(0 0 10px ${color}33);" aria-label="Progreso ${pct}%">
+          <defs>
+            <clipPath id="${clipId}">
+              <path d="M20 20 h28 v94 a14 14 0 0 1 -28 0 z" />
+            </clipPath>
+            <linearGradient id="glassGrad-${idSuffix}" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.22)" />
+              <stop offset="30%" stop-color="rgba(255,255,255,0.03)" />
+              <stop offset="80%" stop-color="rgba(255,255,255,0.0)" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0.16)" />
+            </linearGradient>
+          </defs>
+
+          <!-- Fondo cristal oscuro -->
+          <path d="M20 20 h28 v94 a14 14 0 0 1 -28 0 z" fill="#131713" />
+
+          <!-- Líquido animado -->
+          <g clip-path="url(#${clipId})">
+            <rect class="liquid-rect" x="14" y="${liquidY}" width="40" height="${liquidH + 22}" fill="${color}" opacity="0.92" />
+            ${pct > 0 && pct < 100 ? `
+              <g class="wave-anim" opacity="0.38">
+                <path d="M0 ${liquidY} Q 6 ${liquidY - 3.5}, 12 ${liquidY} T 24 ${liquidY} T 36 ${liquidY} T 48 ${liquidY} T 60 ${liquidY} T 72 ${liquidY} T 84 ${liquidY} T 96 ${liquidY} V ${liquidY + 8} H 0 Z" fill="#FFFFFF" />
+              </g>
+            ` : ''}
+            ${pct > 5 ? `
+              <circle cx="29" cy="${Math.min(126, liquidY + 18)}" r="1.8" fill="#FFF" opacity="0.45"/>
+              <circle cx="39" cy="${Math.min(122, liquidY + 34)}" r="2.2" fill="#FFF" opacity="0.3"/>
+            ` : ''}
+          </g>
+
+          <!-- Marcas de graduación -->
+          <g stroke="#EFECE6" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round">
+            <line x1="22" y1="36" x2="29" y2="36" />
+            <line x1="22" y1="56" x2="27" y2="56" />
+            <line x1="22" y1="76" x2="29" y2="76" />
+            <line x1="22" y1="96" x2="27" y2="96" />
+            <line x1="22" y1="114" x2="29" y2="114" />
+          </g>
+
+          <!-- Brillo de cristal -->
+          <path d="M20 20 h28 v94 a14 14 0 0 1 -28 0 z" fill="url(#glassGrad-${idSuffix})" />
+          <line x1="24.5" y1="26" x2="24.5" y2="112" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.32" />
+
+          <!-- Contorno probeta -->
+          <path d="M18 16 h32 a2 2 0 0 1 0 4 h-2 v94 a14 14 0 0 1 -28 0 v-94 h-2 a2 2 0 0 1 0 -4 z"
+                fill="none" stroke="#5A6358" stroke-width="1.8" stroke-linejoin="round" />
+
+          ${!compact ? `<text x="34" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="${color}">${pct}%</text>` : ''}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y RENDER CON MICRO-ANIMACIONES
+    // =========================================================================
+    function renderNav() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => `
+        <button onclick="switchTab('${item.id}')"
+          class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm text-[#9BA398] hover:bg-[#1F241F] hover:text-[#EFECE6] ${currentTab === item.id ? 'active' : ''}">
+          <span class="${currentTab === item.id ? 'text-[#D9B375]' : 'text-[#6F776D]'}">${item.icon}</span>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => `
+        <button onclick="switchTab('${item.id}')"
+          class="nav-btn-mobile flex-1 flex flex-col items-center justify-center py-1 px-0.5 text-[10px] text-[#9BA398] ${currentTab === item.id ? 'active' : ''}">
+          <span class="nav-icon-wrap p-1.5 rounded-xl">${item.icon}</span>
+          <span class="mt-0.5 truncate max-w-[58px]">${item.label}</span>
+        </button>
+      `).join('');
+
+      const activeItem = NAV_ITEMS.find(i => i.id === currentTab);
+      const mobileLabel = document.getElementById('mobile-header-label');
+      if (mobileLabel) mobileLabel.textContent = activeItem ? activeItem.label : '';
+
+      const nowStr = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      const sidebarDate = document.getElementById('sidebar-date');
+      if (sidebarDate) sidebarDate.textContent = nowStr;
+    }
+
+    let isSwitchingTab = false;
+
+    function switchTab(tabId) {
+      if (tabId === currentTab || isSwitchingTab) return;
+      const container = document.getElementById('app-content');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      currentTab = tabId;
+      renderNav();
+
+      if (prefersReduced || !container) {
+        renderContent();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      isSwitchingTab = true;
+      container.classList.remove('tab-enter', 'fade-in');
+      container.classList.add('tab-exit');
+
+      setTimeout(() => {
+        renderContent();
+        container.classList.remove('tab-exit');
+        void container.offsetWidth;
+        container.classList.add('tab-enter');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        isSwitchingTab = false;
+      }, 180);
+    }
+
+    function renderContent() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+      switch (currentTab) {
+        case 'principal':  container.innerHTML = viewPrincipal(); break;
+        case 'tareas':     container.innerHTML = viewTareas(); break;
+        case 'habitos':    container.innerHTML = viewHabitos(); break;
+        case 'objetivos':  container.innerHTML = viewObjetivos(); break;
+        case 'calendario': container.innerHTML = viewCalendario(); break;
+        case 'arbol':      container.innerHTML = viewArbol(); break;
+        case 'historial':  container.innerHTML = viewHistorial(); break;
+      }
+    }
+
+    // =========================================================================
+    // 1. PANTALLA PRINCIPAL (Subsecciones CERRADAS por defecto)
+    // =========================================================================
+    function formatMinutes(mins) {
+      const m = Math.max(0, Math.round(mins || 0));
+      if (m < 60) return `${m} min`;
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return r === 0 ? `${h}h` : `${h}h ${r}m`;
+    }
+
+    function formatSecondsHMS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function getTodayTimeLog() {
+      const today = getTodayISO();
+      if (!state.timeLogs) state.timeLogs = {};
+      if (!state.timeLogs[today]) {
+        state.timeLogs[today] = { estudios: 0, deporte: 0, bienestar: 0, proyectos: 0 };
+      }
+      return state.timeLogs[today];
+    }
+
+    function getActiveTimers() {
+      if (!state.activeTimers) state.activeTimers = {};
+      return state.activeTimers;
+    }
+
+    function getSectionTotalSeconds(sectionId) {
+      const log = getTodayTimeLog();
+      const timers = getActiveTimers();
+      // Compatibilidad con registros previos en minutos (si no hay _inSeconds)
+      const baseSec = state.timeLogsSeconds && state.timeLogsSeconds[getTodayISO()]
+        ? (state.timeLogsSeconds[getTodayISO()][sectionId] || 0)
+        : (log[sectionId] || 0) * 60;
+      const startMs = timers[sectionId];
+      const runningSec = startMs ? Math.max(0, (Date.now() - startMs) / 1000) : 0;
+      return Math.floor(baseSec + runningSec);
+    }
+
+    function ensureSecondsStore() {
+      const today = getTodayISO();
+      if (!state.timeLogsSeconds) state.timeLogsSeconds = {};
+      if (!state.timeLogsSeconds[today]) {
+        const legacy = getTodayTimeLog();
+        state.timeLogsSeconds[today] = {
+          estudios: (legacy.estudios || 0) * 60,
+          deporte: (legacy.deporte || 0) * 60,
+          bienestar: (legacy.bienestar || 0) * 60,
+          proyectos: (legacy.proyectos || 0) * 60
+        };
+      }
+      return state.timeLogsSeconds[today];
+    }
+
+    let timerTickerId = null;
+
+    function startTimerTicker() {
+      if (timerTickerId) return;
+      timerTickerId = setInterval(() => {
+        if (currentTab !== 'principal') return;
+        const timers = getActiveTimers();
+        if (Object.keys(timers).length === 0) {
+          stopTimerTicker();
+          return;
+        }
+        updateTimerDonutDOM();
+      }, 1000);
+    }
+
+    function stopTimerTicker() {
+      if (timerTickerId) {
+        clearInterval(timerTickerId);
+        timerTickerId = null;
+      }
+    }
+
+    function toggleSectionTimer(sectionId) {
+      const timers = getActiveTimers();
+      const secStore = ensureSecondsStore();
+      const todayLog = getTodayTimeLog();
+
+      if (timers[sectionId]) {
+        // Pausar y consolidar el tiempo transcurrido desde startTime
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - timers[sectionId]) / 1000));
+        secStore[sectionId] = (secStore[sectionId] || 0) + elapsedSec;
+        todayLog[sectionId] = Math.round(secStore[sectionId] / 60);
+        delete timers[sectionId];
+        saveState();
+        showToast(`Cronómetro de ${getSectionMeta(sectionId).name} en pausa`);
+      } else {
+        // Iniciar usando timestamp absoluto para que siga contando con el móvil bloqueado/apagado
+        timers[sectionId] = Date.now();
+        saveState();
+        startTimerTicker();
+        showToast(`Cronómetro de ${getSectionMeta(sectionId).name} iniciado`);
+      }
+      renderContent();
+    }
+
+    function updateTimerDonutDOM() {
+      const totalEl = document.getElementById('donut-total-label');
+      const segGroup = document.getElementById('donut-segments-group');
+      if (!totalEl || !segGroup) return;
+
+      const size = 188;
+      const stroke = 20;
+      const r = (size - stroke) / 2;
+      const circ = 2 * Math.PI * r;
+
+      const secs = {};
+      let total = 0;
+      HABIT_SECTIONS.forEach(s => {
+        const v = getSectionTotalSeconds(s.id);
+        secs[s.id] = v;
+        total += v;
+      });
+
+      totalEl.textContent = formatSecondsHMS(total);
+
+      let offsetAcc = 0;
+      segGroup.innerHTML = total === 0
+        ? `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#262D25" stroke-width="${stroke}" />`
+        : HABIT_SECTIONS.map(sec => {
+            const val = secs[sec.id] || 0;
+            if (val <= 0) return '';
+            const pct = val / total;
+            const dash = pct * circ;
+            const seg = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${sec.color}" stroke-width="${stroke}"
+              stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}"
+              stroke-linecap="butt" />`;
+            offsetAcc += dash;
+            return seg;
+          }).join('');
+
+      HABIT_SECTIONS.forEach(sec => {
+        const tEl = document.getElementById(`timer-val-${sec.id}`);
+        const pEl = document.getElementById(`timer-pct-${sec.id}`);
+        if (tEl) tEl.textContent = formatSecondsHMS(secs[sec.id]);
+        if (pEl) pEl.textContent = `${total > 0 ? Math.round((secs[sec.id] / total) * 100) : 0}%`;
+      });
+    }
+
+    function renderTimeDonutCard() {
+      const timers = getActiveTimers();
+      if (Object.keys(timers).length > 0) startTimerTicker();
+
+      const size = 188;
+      const stroke = 20;
+      const r = (size - stroke) / 2;
+      const circ = 2 * Math.PI * r;
+
+      const secs = {};
+      let total = 0;
+      HABIT_SECTIONS.forEach(s => {
+        const v = getSectionTotalSeconds(s.id);
+        secs[s.id] = v;
+        total += v;
+      });
+
+      let offsetAcc = 0;
+      const segments = total === 0
+        ? `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#262D25" stroke-width="${stroke}" />`
+        : HABIT_SECTIONS.map(sec => {
+            const val = secs[sec.id] || 0;
+            if (val <= 0) return '';
+            const pct = val / total;
+            const dash = pct * circ;
+            const seg = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${sec.color}" stroke-width="${stroke}"
+              stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}"
+              stroke-linecap="butt" />`;
+            offsetAcc += dash;
+            return seg;
+          }).join('');
+
+      return `
+        <div class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-5 sm:p-7 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="font-serif-editorial text-xl sm:text-2xl font-semibold text-[#EFECE6]">Tiempo dedicado hoy</h3>
+              <p class="text-xs text-[#9BA398] mt-0.5">Cronómetro independiente para cada área. Sigue contando aunque bloquees o apagues el móvil.</p>
+            </div>
+            <button onclick="resetTodayTimeLog()" class="self-start sm:self-auto text-[11px] font-medium text-[#9BA398] hover:text-[#EFECE6] px-3 py-1.5 rounded-xl bg-[#1F241F] border border-[#2C332B] transition">
+              Reiniciar hoy
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button onclick="saveDayToHistory()" class="text-[11px] font-semibold text-[#111411] bg-[#D9B375] hover:bg-[#e3c28a] px-3.5 py-1.5 rounded-xl transition">
+              Guardar resumen en Historial
+            </button>
+          </div>
+
+          <div class="flex flex-col md:flex-row items-center gap-6 md:gap-8">
+            <!-- Diagrama circular -->
+            <div class="relative shrink-0 flex items-center justify-center" style="width:${size}px;height:${size}px;">
+              <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90">
+                <g id="donut-segments-group">${segments}</g>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="text-[10px] uppercase tracking-[0.14em] text-[#9BA398]">Total hoy</span>
+                <span id="donut-total-label" class="font-serif-editorial text-xl font-semibold text-[#EFECE6] mt-0.5 tabular-nums">${formatSecondsHMS(total)}</span>
+              </div>
+            </div>
+
+            <!-- Cronómetros por sección -->
+            <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${HABIT_SECTIONS.map(sec => {
+                const isRunning = !!timers[sec.id];
+                const pct = total > 0 ? Math.round((secs[sec.id] / total) * 100) : 0;
+                return `
+                  <div class="rounded-2xl p-3.5 border flex flex-col gap-2.5 transition" style="background:${sec.bg};border-color:${isRunning ? sec.color : sec.border}">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isRunning ? 'animate-pulse' : ''}" style="background:${sec.color}"></span>
+                        <span class="text-sm font-semibold truncate" style="color:${sec.color}">${sec.name}</span>
+                      </div>
+                      <span id="timer-pct-${sec.id}" class="text-xs font-medium text-[#9BA398]">${pct}%</span>
+                    </div>
+                    <div class="flex flex-col items-center justify-center gap-2 pt-1">
+                      <span id="timer-val-${sec.id}" class="text-xl font-bold text-[#EFECE6] tabular-nums tracking-wide">${formatSecondsHMS(secs[sec.id])}</span>
+                      <button type="button" onclick="toggleSectionTimer('${sec.id}')"
+                        class="flex items-center justify-center gap-1.5 px-5 py-1.5 rounded-xl text-xs font-semibold transition border min-w-[112px]"
+                        style="${isRunning
+                          ? `background:${sec.color};color:#111411;border-color:${sec.color};`
+                          : `background:#141814;color:#EFECE6;border-color:#2C332B;`}">
+                        ${isRunning
+                          ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg> Pausar`
+                          : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Iniciar`}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetTodayTimeLog() {
+      const today = getTodayISO();
+      if (!state.timeLogs) state.timeLogs = {};
+      if (!state.timeLogsSeconds) state.timeLogsSeconds = {};
+      state.timeLogs[today] = { estudios: 0, deporte: 0, bienestar: 0, proyectos: 0 };
+      state.timeLogsSeconds[today] = { estudios: 0, deporte: 0, bienestar: 0, proyectos: 0 };
+      state.activeTimers = {};
+      stopTimerTicker();
+      saveState();
+      renderContent();
+      showToast('Cronómetros de hoy reiniciados');
+    }
+
+    // =========================================================================
+    // HISTORIAL DIARIO (Círculo, fecha y hora de cierre por día)
+    // =========================================================================
+    function buildHistoryDonutSVG(secsBySection, size = 104, stroke = 12) {
+      const r = (size - stroke) / 2;
+      const circ = 2 * Math.PI * r;
+      const total = HABIT_SECTIONS.reduce((acc, s) => acc + (secsBySection[s.id] || 0), 0);
+      let offsetAcc = 0;
+
+      const segments = total === 0
+        ? `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#262D25" stroke-width="${stroke}" />`
+        : HABIT_SECTIONS.map(sec => {
+            const val = secsBySection[sec.id] || 0;
+            if (val <= 0) return '';
+            const pct = val / total;
+            const dash = pct * circ;
+            const seg = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${sec.color}" stroke-width="${stroke}"
+              stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offsetAcc).toFixed(2)}" stroke-linecap="butt" />`;
+            offsetAcc += dash;
+            return seg;
+          }).join('');
+
+      return `
+        <div class="relative shrink-0 flex items-center justify-center" style="width:${size}px;height:${size}px;">
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="-rotate-90">${segments}</svg>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="text-[11px] font-bold text-[#EFECE6] tabular-nums">${formatSecondsHMS(total)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveDayToHistory() {
+      const today = getTodayISO();
+      if (!state.dailyHistory) state.dailyHistory = [];
+
+      const snapshot = {};
+      HABIT_SECTIONS.forEach(s => {
+        snapshot[s.id] = getSectionTotalSeconds(s.id);
+      });
+      const total = Object.values(snapshot).reduce((a, b) => a + b, 0);
+      const nowTime = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      const dateLabel = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const stars = calculateDailyUtilityStars();
+
+      const existingIdx = state.dailyHistory.findIndex(entry => entry.date === today);
+      const entry = {
+        id: existingIdx >= 0 ? state.dailyHistory[existingIdx].id : uid(),
+        date: today,
+        dateLabel,
+        savedAt: nowTime,
+        sections: snapshot,
+        totalSeconds: total,
+        stars
+      };
+
+      if (existingIdx >= 0) state.dailyHistory[existingIdx] = entry;
+      else state.dailyHistory.unshift(entry);
+
+      saveState();
+      showToast(`Día guardado en Historial (${stars}/10 ★)`);
+      if (currentTab === 'historial') renderContent();
+    }
+
+    function deleteHistoryEntry(id) {
+      if (!state.dailyHistory) return;
+      state.dailyHistory = state.dailyHistory.filter(x => x.id !== id);
+      saveState();
+      renderContent();
+    }
+
+    // =========================================================================
+    // 1. PANTALLA PRINCIPAL (Con cronómetros, diagrama y acordeones cerrados)
+    // =========================================================================
+    const DAILY_QUOTES = [
+      { text: 'Somos lo que hacemos repetidamente. La excelencia, entonces, no es un acto, sino un hábito.', author: 'Aristóteles' },
+      { text: 'No cuentes los días, haz que los días cuenten.', author: 'Muhammad Ali' },
+      { text: 'Un viaje de mil millas comienza con un solo paso.', author: 'Lao-Tsé' },
+      { text: 'La mejor manera de predecir el futuro es creándolo.', author: 'Peter Drucker' },
+      { text: 'El éxito es la suma de pequeños esfuerzos repetidos día tras día.', author: 'Robert Collier' },
+      { text: 'No tienes que ser grande para empezar, pero tienes que empezar para ser grande.', author: 'Zig Ziglar' },
+      { text: 'La disciplina es el puente entre las metas y los logros.', author: 'Jim Rohn' },
+      { text: 'Cree que puedes y ya estarás a mitad de camino.', author: 'Theodore Roosevelt' },
+      { text: 'Cada día es una nueva oportunidad para cambiar tu vida.', author: 'Séneca' },
+      { text: 'La suerte es lo que sucede cuando la preparación se encuentra con la oportunidad.', author: 'Séneca' },
+      { text: 'El único modo de hacer un gran trabajo es amar lo que haces.', author: 'Steve Jobs' },
+      { text: 'No te preocupes por la velocidad, avanza siempre hacia adelante.', author: 'Confucio' },
+      { text: 'Pequeñas mejoras diarias llevan a resultados extraordinarios con el tiempo.', author: 'James Clear' },
+      { text: 'El secreto para salir adelante es comenzar.', author: 'Mark Twain' },
+      { text: 'Quien tiene un porqué para vivir puede soportar casi cualquier cómo.', author: 'Friedrich Nietzsche' },
+      { text: 'Haz lo que puedas, con lo que tengas, donde estés.', author: 'Theodore Roosevelt' },
+      { text: 'La constancia es la virtud por la que todas las otras virtudes dan su fruto.', author: 'Arturo Graf' },
+      { text: 'Invertir en conocimiento produce siempre los mejores beneficios.', author: 'Benjamin Franklin' },
+      { text: 'No esperes a que las condiciones sean perfectas para empezar.', author: 'Arthur Ashe' },
+      { text: 'Tu tiempo es limitado, así que no lo malgastes viviendo la vida de otro.', author: 'Steve Jobs' },
+      { text: 'La paciencia, la persistencia y el sudor hacen una combinación imbatible para el éxito.', author: 'Napoleon Hill' },
+      { text: 'No es lo que hacemos de vez en cuando lo que da forma a nuestras vidas, sino lo que hacemos consistentemente.', author: 'Tony Robbins' },
+      { text: 'El primer paso hacia la excelencia es la disciplina.', author: 'Robin Sharma' },
+      { text: 'Haz hoy lo que otros no quieren, haz mañana lo que otros no pueden.', author: 'Jerry Rice' },
+      { text: 'La claridad precede al dominio.', author: 'Robin Sharma' },
+      { text: 'El progreso, no la perfección, es lo que importa.', author: 'Brené Brown' },
+      { text: 'La motivación te pone en marcha; el hábito te mantiene en movimiento.', author: 'Jim Ryun' },
+      { text: 'Donde va la atención, fluye la energía.', author: 'James Redfield' },
+      { text: 'La simplicidad es la máxima sofisticación.', author: 'Leonardo da Vinci' },
+      { text: 'No se trata de tener tiempo, se trata de hacer tiempo.', author: 'Anónimo' },
+      { text: 'El carácter se forja en las tormentas, no en la calma.', author: 'Marco Aurelio' },
+      { text: 'Empieza donde estás. Usa lo que tienes. Haz lo que puedas.', author: 'Arthur Ashe' },
+      { text: 'La constancia convierte lo ordinario en extraordinario.', author: 'Anónimo' },
+      { text: 'Caer está permitido; levantarse es obligatorio.', author: 'Proverbio japonés' },
+      { text: 'La mente es un buen sirviente, pero un mal amo.', author: 'Robin Sharma' },
+      { text: 'El autocontrol es fuerza. El pensamiento correcto es dominio. La calma es poder.', author: 'James Allen' },
+      { text: 'Un pequeño avance cada día evita grandes arrepentimientos.', author: 'Anónimo' },
+      { text: 'La excelencia no es un destino, es una forma de viajar.', author: 'Margaret Lee Runbeck' },
+      { text: 'Haz menos, pero hazlo mejor.', author: 'Greg McKeown' },
+      { text: 'Si no controlas tu tiempo, alguien más lo hará por ti.', author: 'Anónimo' },
+      { text: 'El enfoque es decir no a cien buenas ideas.', author: 'Steve Jobs' },
+      { text: 'La calma es la cuna de la sabiduría.', author: 'Anónimo' },
+      { text: 'El valor no es la ausencia de miedo, sino el juicio de que algo es más importante.', author: 'Ambrose Redmoon' },
+      { text: 'Cada hora bien invertida multiplica el valor de la siguiente.', author: 'Anónimo' },
+      { text: 'La acción cura el miedo.', author: 'David Schwartz' },
+      { text: 'Lo que hoy parece difícil, mañana será tu base.', author: 'Anónimo' },
+      { text: 'No midas tu día por lo que cosechaste, sino por las semillas que plantaste.', author: 'Robert Louis Stevenson' },
+      { text: 'La verdadera libertad es poder elegir tu respuesta.', author: 'Viktor Frankl' },
+      { text: 'La atención plena es el arte de estar presente en tu propia vida.', author: 'Thich Nhat Hanh' },
+      { text: 'El orden exterior ayuda a construir el orden interior.', author: 'Anónimo' },
+      { text: 'La grandeza nace de la repetición silenciosa.', author: 'Anónimo' },
+      { text: 'Nunca subestimes el poder de un buen comienzo.', author: 'Anónimo' },
+      { text: 'La perseverancia es la madre de todas las victorias.', author: 'Proverbio' },
+      { text: 'Trabaja en silencio; deja que el éxito haga el ruido.', author: 'Frank Ocean' },
+      { text: 'La mejor inversión que puedes hacer es en ti mismo.', author: 'Warren Buffett' },
+      { text: 'El tiempo que disfrutas perder no es tiempo perdido.', author: 'Bertrand Russell' },
+      { text: 'Sé el cambio que quieres ver en el mundo.', author: 'Mahatma Gandhi' },
+      { text: 'Un buen plan hoy es mejor que un plan perfecto mañana.', author: 'George S. Patton' },
+      { text: 'La constancia vence lo que la dicha no alcanza.', author: 'Gustavo Adolfo Bécquer' },
+      { text: 'La disciplina es elegir entre lo que quieres ahora y lo que quieres más.', author: 'Abraham Lincoln' },
+      { text: 'El conocimiento habla, pero la sabiduría escucha.', author: 'Jimi Hendrix' },
+      { text: 'Cada día es una página en blanco; escribe con intención.', author: 'Anónimo' },
+      { text: 'No te compares con los demás, compárate con quien eras ayer.', author: 'Jordan Peterson' },
+      { text: 'La energía sigue a la intención.', author: 'Anónimo' },
+      { text: 'Las grandes obras se construyen piedra a piedra.', author: 'Anónimo' },
+      { text: 'El ritmo constante llega más lejos que la prisa.', author: 'Anónimo' },
+      { text: 'Aprende de ayer, vive para hoy, ten esperanza para mañana.', author: 'Albert Einstein' },
+      { text: 'La simplicidad libera espacio para lo esencial.', author: 'Anónimo' },
+      { text: 'La voluntad se fortalece cada vez que dices que no a lo trivial.', author: 'Anónimo' },
+      { text: 'Cultiva tus hábitos como si fueran un jardín.', author: 'Anónimo' },
+      { text: 'Lo que repites hoy define tu identidad de mañana.', author: 'James Clear' },
+      { text: 'Menos ruido, más propósito.', author: 'Anónimo' },
+      { text: 'La serenidad es el equilibrio entre esfuerzo y aceptación.', author: 'Anónimo' },
+      { text: 'Un minuto de enfoque vale más que una hora de distracción.', author: 'Anónimo' },
+      { text: 'Construye sistemas que funcionen incluso en tus días bajos.', author: 'James Clear' },
+      { text: 'La curiosidad mantiene viva la mente.', author: 'Anónimo' },
+      { text: 'No pospongas lo que puede darte paz mañana.', author: 'Anónimo' },
+      { text: 'El esfuerzo constante siempre deja huella.', author: 'Anónimo' },
+      { text: 'La claridad mental se gana soltando lo innecesario.', author: 'Anónimo' },
+      { text: 'Cuidar tu energía es cuidar tu vida.', author: 'Anónimo' },
+      { text: 'Cada pequeño logro merece ser honrado.', author: 'Anónimo' },
+      { text: 'La humildad permite seguir aprendiendo.', author: 'Anónimo' },
+      { text: 'El hoy es el único lugar donde puedes actuar.', author: 'Anónimo' },
+      { text: 'La paciencia es una forma de confianza.', author: 'Anónimo' },
+      { text: 'Haz de tu rutina un refugio, no una carga.', author: 'Anónimo' },
+      { text: 'El compromiso se demuestra cuando nadie mira.', author: 'Anónimo' },
+      { text: 'La mejora continua es un acto de amor propio.', author: 'Anónimo' },
+      { text: 'Menos excusas, más presencia.', author: 'Anónimo' },
+      { text: 'El valor de un hábito está en su continuidad.', author: 'Anónimo' },
+      { text: 'Respira, enfoca y da el siguiente paso.', author: 'Anónimo' }
+    ];
+
+    function getDailyQuote() {
+      const dayIndex = Math.floor(Date.now() / 86400000);
+      return DAILY_QUOTES[dayIndex % DAILY_QUOTES.length];
+    }
+
+    // Calcula qué tan útil ha sido el día (0 a 10 estrellas) según hábitos de hoy y objetivos
+    function calculateDailyUtilityStars() {
+      const today = getTodayISO();
+      const dueHabits = state.habits.filter(h => isHabitDueToday(h));
+      const hasHabits = dueHabits.length > 0;
+      const doneHabits = dueHabits.filter(h => !!(h.history && h.history[today])).length;
+      const habitsRatio = hasHabits ? doneHabits / dueHabits.length : null;
+
+      const hasGoals = state.goals.length > 0;
+      const avgGoalPct = hasGoals
+        ? state.goals.reduce((acc, g) => acc + calcGoalProgress(g).pct, 0) / state.goals.length
+        : null;
+      const goalsRatio = hasGoals ? avgGoalPct / 100 : null;
+
+      let scoreRatio = 0;
+      if (habitsRatio !== null && goalsRatio !== null) {
+        scoreRatio = habitsRatio * 0.6 + goalsRatio * 0.4;
+      } else if (habitsRatio !== null) {
+        scoreRatio = habitsRatio;
+      } else if (goalsRatio !== null) {
+        scoreRatio = goalsRatio;
+      }
+
+      const stars = Math.round(scoreRatio * 10);
+      return {
+        stars: Math.max(0, Math.min(10, stars)),
+        doneHabits,
+        totalHabits: dueHabits.length,
+        avgGoalPct: hasGoals ? Math.round(avgGoalPct) : 0,
+        hasGoals
+      };
+    }
+
+    function renderUtilityStarsRow(stars, compact = false) {
+      const sizeClass = compact ? 'w-3 h-3' : 'w-3.5 h-3.5';
+      return Array.from({ length: 10 }, (_, idx) => {
+        const filled = idx < stars;
+        return `
+          <svg class="${sizeClass} shrink-0 transition-transform duration-200 ${filled ? 'scale-100' : 'scale-95'}" viewBox="0 0 24 24"
+            fill="${filled ? '#D9B375' : 'none'}" stroke="${filled ? '#D9B375' : '#4A5449'}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.8l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 17.36l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93L12 2.8z"/>
+          </svg>
+        `;
+      }).join('');
+    }
+
+    function viewPrincipal() {
+      const today = getTodayISO();
+      const dateStr = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? 'Buenos días' : hour < 20 ? 'Buenas tardes' : 'Buenas noches';
+      const quote = getDailyQuote();
+      const utility = calculateDailyUtilityStars();
+
+      const pendingTasks = state.tasks.filter(t => !t.completed).length;
+      const doneTasks = state.tasks.filter(t => t.completed).length;
+      const totalTasks = state.tasks.length;
+
+      const dueHabits = state.habits.filter(h => isHabitDueToday(h));
+      const doneHabits = dueHabits.filter(h => !!(h.history && h.history[today])).length;
+
+      const dailyTotal = totalTasks + dueHabits.length;
+      const dailyDone = doneTasks + doneHabits;
+      const dailyPct = dailyTotal === 0 ? 0 : Math.round((dailyDone / dailyTotal) * 100);
+
+      const upcomingEvents = [...state.events]
+        .filter(e => e.date >= today)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 5);
+
+      return `
+        <section class="space-y-6">
+          <!-- Saludo y resumen -->
+          <div class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-6 sm:p-8 shadow-lg">
+            <p class="text-xs uppercase tracking-[0.15em] text-[#D9B375] font-medium capitalize">${dateStr}</p>
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl text-[#EFECE6] mt-2 font-semibold">${greeting}.</h2>
+
+            <!-- Frase motivadora del día -->
+            <div class="mt-2.5 pl-3.5 border-l-2 border-[#D9B375]/60">
+              <p class="font-serif-editorial italic text-sm sm:text-[15px] text-[#EFECE6]/90 leading-relaxed">“${escapeHtml(quote.text)}”</p>
+              <p class="text-xs text-[#D9B375] mt-1 font-medium">— ${escapeHtml(quote.author)}</p>
+            </div>
+              <div class="w-full h-2.5 bg-[#111411] rounded-full overflow-hidden border border-[#2C332B]">
+                <div class="h-full bg-gradient-to-r from-[#4A7C59] to-[#7FA874] rounded-full transition-all duration-500" style="width:${dailyPct}%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+              <div class="bg-[#111411] rounded-2xl p-3.5 border border-[#2C332B]">
+                <p class="text-[11px] text-[#9BA398]">Tareas pendientes</p>
+                <p class="text-xl font-bold text-[#EFECE6] mt-0.5">${pendingTasks}</p>
+              </div>
+              <div class="bg-[#111411] rounded-2xl p-3.5 border border-[#2C332B]">
+                <p class="text-[11px] text-[#9BA398]">Hábitos hoy</p>
+                <p class="text-xl font-bold text-[#EFECE6] mt-0.5">${doneHabits}/${dueHabits.length}</p>
+              </div>
+              <div class="bg-[#111411] rounded-2xl p-3.5 border border-[#2C332B]">
+                <p class="text-[11px] text-[#9BA398]">Objetivos activos</p>
+                <p class="text-xl font-bold text-[#EFECE6] mt-0.5">${state.goals.length}</p>
+              </div>
+              <div class="bg-[#111411] rounded-2xl p-3.5 border border-[#2C332B]">
+                <p class="text-[11px] text-[#9BA398]">Próximos eventos</p>
+                <p class="text-xl font-bold text-[#EFECE6] mt-0.5">${upcomingEvents.length}</p>
+              </div>
+            </div>
+
+            <!-- Estrellas discretas de utilidad del día (0 a 10) -->
+            <div class="mt-4 pt-3.5 border-t border-[#2C332B]/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9BA398]">
+              <div class="flex items-center gap-2">
+                <span>Utilidad del día</span>
+                <div class="flex items-center gap-0.5" title="${utility.stars} de 10 estrellas">
+                  ${renderUtilityStarsRow(utility.stars, true)}
+                </div>
+                <span class="font-semibold text-[#D9B375] tabular-nums">${utility.stars}/10</span>
+              </div>
+              <span class="text-[#6F776D]">
+                Hábitos ${utility.doneHabits}/${utility.totalHabits}${utility.hasGoals ? ` · Objetivos ${utility.avgGoalPct}%` : ''}
+              </span>
+            </div>
+          </div>
+
+          <!-- Diagrama de círculo y cronómetros -->
+          ${renderTimeDonutCard()}
+
+          <!-- Subsecciones colapsables (CERRADAS por defecto) -->
+          <div class="space-y-3">
+            ${renderAccordion('tareas', 'Tareas de hoy', `${doneTasks}/${totalTasks} completadas`, `
+              <div class="space-y-2 pt-2">
+                ${state.tasks.length === 0 ? `<p class="text-sm text-[#6F776D] py-2">No tienes tareas registradas.</p>` :
+                  state.tasks.map(t => {
+                    const sec = t.section ? getSectionMeta(t.section) : null;
+                    return `
+                      <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#111411] hover:bg-[#1F241F] border border-[#2C332B] transition cursor-pointer">
+                        <input type="checkbox" class="custom-check" style="--check-color:${sec ? sec.color : '#4A7C59'}" ${t.completed ? 'checked' : ''} onchange="toggleTask('${t.id}')" />
+                        <span class="flex-1 text-sm ${t.completed ? 'line-through text-[#6F776D]' : 'text-[#EFECE6]'}">${escapeHtml(t.title)}</span>
+                        ${sec ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background:${sec.bg};color:${sec.color}">${sec.name}</span>` : ''}
+                      </label>
+                    `;
+                  }).join('')}
+              </div>
+            `)}
+
+            ${renderAccordion('habitos', 'Hábitos del día', `${doneHabits}/${dueHabits.length} hechos`, `
+              <div class="space-y-2 pt-2">
+                ${dueHabits.length === 0 ? `<p class="text-sm text-[#6F776D] py-2">No hay hábitos programados para hoy.</p>` :
+                  dueHabits.map(h => {
+                    const sec = getSectionMeta(h.section);
+                    const done = !!(h.history && h.history[today]);
+                    return `
+                      <label class="flex items-center gap-3 p-2.5 rounded-2xl border transition cursor-pointer" style="background:${sec.bg};border-color:${sec.border}">
+                        <input type="checkbox" class="custom-check" style="--check-color:${sec.color}" ${done ? 'checked' : ''} onchange="toggleHabit('${h.id}')" />
+                        <span class="flex-1 text-sm font-medium ${done ? 'line-through opacity-60' : ''}" style="color:#EFECE6">${escapeHtml(h.title)}</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wide" style="color:${sec.color}">${sec.name}</span>
+                      </label>
+                    `;
+                  }).join('')}
+              </div>
+            `)}
+
+            ${renderAccordion('objetivos', 'Objetivos activos', `${state.goals.length} en marcha`, `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                ${state.goals.length === 0 ? `<p class="text-sm text-[#6F776D] py-2">Aún no has creado objetivos.</p>` :
+                  state.goals.map(g => {
+                    const p = calcGoalProgress(g);
+                    return `
+                      <div onclick="switchTab('objetivos')" class="flex items-center gap-3 p-3 rounded-2xl bg-[#111411] border border-[#2C332B] hover:border-[#4A7C59] transition cursor-pointer">
+                        ${renderTestTubeSVG(p.pct, g.color, 'home-' + g.id, true)}
+                        <div class="min-w-0">
+                          <p class="text-sm font-semibold text-[#EFECE6] truncate">${escapeHtml(g.emoji)} ${escapeHtml(g.title)}</p>
+                          <p class="text-xs font-bold mt-1" style="color:${g.color}">${p.pct}% completado</p>
+                          <p class="text-[11px] text-[#9BA398]">${p.done}/${p.total} pasos</p>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+              </div>
+            `)}
+
+            ${renderAccordion('eventos', 'Próximos eventos del calendario', `${upcomingEvents.length} próximos`, `
+              <div class="space-y-2 pt-2">
+                ${upcomingEvents.length === 0 ? `<p class="text-sm text-[#6F776D] py-2">Sin eventos próximos.</p>` :
+                  upcomingEvents.map(ev => `
+                    <div class="flex items-start justify-between gap-3 p-3 rounded-2xl bg-[#111411] border border-[#2C332B]">
+                      <div>
+                        <p class="text-sm font-medium text-[#EFECE6]">${escapeHtml(ev.title)}</p>
+                        ${ev.note ? `<p class="text-xs text-[#9BA398] mt-0.5">${escapeHtml(ev.note)}</p>` : ''}
+                      </div>
+                      <span class="text-[11px] font-semibold text-[#D9B375] bg-[#D9B375]/15 px-2.5 py-1 rounded-full shrink-0">${ev.date}</span>
+                    </div>
+                  `).join('')}
+              </div>
+            `)}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAccordion(key, title, badge, bodyHtml) {
+      const isOpen = !!homeAccordions[key];
+      return `
+        <div class="bg-[#181C18] rounded-3xl border border-[#2C332B] overflow-hidden">
+          <button onclick="toggleHomeAccordion('${key}')" class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[#1F241F] transition">
+            <div class="flex items-center gap-3">
+              <span class="text-base font-semibold text-[#EFECE6]">${title}</span>
+              <span class="text-[11px] font-medium text-[#9BA398] bg-[#111411] border border-[#2C332B] px-2.5 py-0.5 rounded-full">${badge}</span>
+            </div>
+            <svg class="w-5 h-5 text-[#9BA398] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="accordion-content ${isOpen ? 'open' : ''}">
+            <div class="accordion-inner px-5 pb-5">
+              <div class="border-t border-[#2C332B] pt-2">
+                ${bodyHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleHomeAccordion(key) {
+      homeAccordions[key] = !homeAccordions[key];
+      renderContent();
+    }
+
+    // =========================================================================
+    // 2. TAREAS (Incluye hábitos agrupados por sección)
+    // =========================================================================
+    function viewTareas() {
+      const today = getTodayISO();
+      return `
+        <section class="space-y-7">
+          <div>
+            <h2 class="font-serif-editorial text-3xl font-semibold text-[#EFECE6]">Tareas</h2>
+            <p class="text-sm text-[#9BA398] mt-1">Organiza tus pendientes y revisa tus hábitos de hoy.</p>
+          </div>
+
+          <form onsubmit="addTask(event)" class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-4 sm:p-5 flex flex-col sm:flex-row gap-3">
+            <input id="new-task-input" type="text" required placeholder="¿Qué necesitas hacer hoy?"
+              class="flex-1 bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+            <select id="new-task-section" class="bg-[#111411] border border-[#2C332B] rounded-2xl px-3.5 py-2.5 text-sm text-[#EFECE6] focus:outline-none focus:border-[#5B9A6E]">
+              <option value="">Sin sección</option>
+              ${HABIT_SECTIONS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+            </select>
+            <button type="submit" class="bg-[#4A7C59] hover:bg-[#589169] text-[#EFECE6] font-medium text-sm px-5 py-2.5 rounded-2xl transition shrink-0">
+              + Añadir tarea
+            </button>
+          </form>
+
+          <div class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-5 sm:p-6">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-[#9BA398] mb-4">Mis pendientes</h3>
+            ${state.tasks.length === 0 ? `
+              <p class="text-sm text-[#6F776D] py-4 text-center">Todo despejado. Añade una tarea arriba cuando lo necesites.</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${state.tasks.map(t => {
+                  const sec = t.section ? getSectionMeta(t.section) : null;
+                  return `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#111411] border border-[#2C332B]">
+                      <input type="checkbox" class="custom-check" style="--check-color:${sec ? sec.color : '#4A7C59'}" ${t.completed ? 'checked' : ''} onchange="toggleTask('${t.id}')" />
+                      <span class="flex-1 text-sm ${t.completed ? 'line-through text-[#6F776D]' : 'text-[#EFECE6]'}">${escapeHtml(t.title)}</span>
+                      ${sec ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:${sec.bg};color:${sec.color}">${sec.name}</span>` : ''}
+                      <button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-xl text-[#6F776D] hover:text-[#D6735B] hover:bg-[#D6735B]/15 transition" title="Eliminar">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-[#9BA398] px-1">Hábitos de hoy por sección</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${HABIT_SECTIONS.map(sec => {
+                const habits = state.habits.filter(h => h.section === sec.id && isHabitDueToday(h));
+                if (habits.length === 0) return '';
+                return `
+                  <div class="rounded-3xl border p-5" style="background:${sec.bg};border-color:${sec.border}">
+                    <div class="flex items-center gap-2 mb-3">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background:${sec.color}"></span>
+                      <h4 class="text-sm font-bold" style="color:${sec.color}">${sec.name}</h4>
+                    </div>
+                    <div class="space-y-2">
+                      ${habits.map(h => {
+                        const done = !!(h.history && h.history[today]);
+                        return `
+                          <label class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#111411]/80 border border-[#2C332B] cursor-pointer">
+                            <input type="checkbox" class="custom-check" style="--check-color:${sec.color}" ${done ? 'checked' : ''} onchange="toggleHabit('${h.id}')" />
+                            <span class="flex-1 text-sm font-medium ${done ? 'line-through text-[#6F776D]' : 'text-[#EFECE6]'}">${escapeHtml(h.title)}</span>
+                          </label>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-task-input');
+      const sec = document.getElementById('new-task-section').value;
+      const title = input.value.trim();
+      if (!title) return;
+      state.tasks.unshift({ id: uid(), title, section: sec, completed: false, createdAt: getTodayISO() });
+      saveState();
+      renderContent();
+      showToast('Tarea añadida');
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.completed = !t.completed; saveState(); renderContent(); }
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderContent();
+    }
+
+    // =========================================================================
+    // 3. HÁBITOS (Flujo obligatorio de sección + historial 7 días)
+    // =========================================================================
+    function viewHabitos() {
+      const today = getTodayISO();
+      const last7 = getLast7Days();
+
+      return `
+        <section class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="font-serif-editorial text-3xl font-semibold text-[#EFECE6]">Hábitos</h2>
+              <p class="text-sm text-[#9BA398] mt-1">Se reinician cada día guardando tu historial de constancia.</p>
+            </div>
+            <button onclick="openAddHabitModal()" class="bg-[#4A7C59] hover:bg-[#589169] text-[#EFECE6] text-sm font-medium px-5 py-2.5 rounded-2xl transition shrink-0">
+              + Nuevo hábito
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${HABIT_SECTIONS.map(sec => {
+              const habits = state.habits.filter(h => h.section === sec.id);
+              return `
+                <div class="rounded-3xl border p-5 sm:p-6" style="background:${sec.bg};border-color:${sec.border}">
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-3 h-3 rounded-full" style="background:${sec.color}"></span>
+                      <h3 class="font-serif-editorial text-xl font-semibold" style="color:${sec.color}">${sec.name}</h3>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#111411]/70" style="color:${sec.color}">${habits.length}</span>
+                  </div>
+
+                  ${habits.length === 0 ? `
+                    <p class="text-sm text-[#9BA398] bg-[#111411]/50 rounded-2xl p-4 text-center">Sin hábitos en ${sec.name} todavía.</p>
+                  ` : `
+                    <div class="space-y-3">
+                      ${habits.map(h => {
+                        const doneToday = !!(h.history && h.history[today]);
+                        return `
+                          <div class="bg-[#181C18] rounded-2xl p-3.5 border border-[#2C332B]">
+                            <div class="flex items-start gap-3">
+                              <input type="checkbox" class="custom-check mt-0.5" style="--check-color:${sec.color}" ${doneToday ? 'checked' : ''} onchange="toggleHabit('${h.id}')" />
+                              <div class="flex-1 min-w-0">
+                                <p class="text-sm font-semibold ${doneToday ? 'line-through text-[#6F776D]' : 'text-[#EFECE6]'}">${escapeHtml(h.title)}</p>
+                                <p class="text-[11px] text-[#9BA398] mt-0.5">${getFreqLabel(h.frequency)}${h.endDate ? ` · Fin: ${escapeHtml(h.endDate)}` : ''}</p>
+                              </div>
+                              <button onclick="deleteHabit('${h.id}')" class="p-1 text-[#6F776D] hover:text-[#D6735B] transition" title="Eliminar">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                              </button>
+                            </div>
+                            <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-[#2C332B]">
+                              <span class="text-[10px] text-[#9BA398] uppercase tracking-wider">Últimos 7 días</span>
+                              <div class="flex items-center gap-1.5">
+                                ${last7.map(d => {
+                                  const hit = !!(h.history && h.history[d.iso]);
+                                  return `
+                                    <div class="flex flex-col items-center gap-0.5" title="${d.iso}">
+                                      <span class="w-3 h-3 rounded-full border transition"
+                                        style="background:${hit ? sec.color : 'transparent'};border-color:${hit ? sec.color : '#3E483D'}"></span>
+                                      <span class="text-[9px] text-[#6F776D]">${d.letter}</span>
+                                    </div>
+                                  `;
+                                }).join('')}
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function openAddHabitModal() {
+      openModal('Nuevo hábito', `
+        <form onsubmit="submitNewHabit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-2">1. Elige la sección (obligatorio)</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${HABIT_SECTIONS.map(s => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="habit-section" value="${s.id}" required class="peer sr-only" />
+                  <div class="p-3 rounded-2xl border-2 text-sm font-semibold text-center transition border-[#2C332B] peer-checked:border-[#EFECE6]"
+                       style="background:${s.bg};color:${s.color}">
+                    ${s.name}
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-1.5">2. Nombre del hábito</label>
+            <input id="habit-title-input" type="text" required placeholder="Ej. Estirar 15 minutos"
+              class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-1.5">3. Frecuencia</label>
+            <select id="habit-freq-input" class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] focus:outline-none focus:border-[#5B9A6E]">
+              ${FREQUENCIES.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-1.5">4. Fecha de fin (opcional)</label>
+            <input id="habit-end-date-input" type="date" min="${getTodayISO()}"
+              class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] focus:outline-none focus:border-[#5B9A6E]" />
+            <p class="text-[11px] text-[#6F776D] mt-1">Si la eliges, el hábito se borrará automáticamente al llegar esa fecha.</p>
+          </div>
+
+          <button type="submit" class="w-full bg-[#4A7C59] hover:bg-[#589169] text-[#EFECE6] font-semibold text-sm py-3 rounded-2xl transition">
+            Guardar hábito
+          </button>
+        </form>
+      `);
+    }
+
+    function submitNewHabit(e) {
+      e.preventDefault();
+      const secEl = document.querySelector('input[name="habit-section"]:checked');
+      if (!secEl) { showToast('Selecciona una sección primero'); return; }
+      const title = document.getElementById('habit-title-input').value.trim();
+      const frequency = document.getElementById('habit-freq-input').value;
+      const endDate = document.getElementById('habit-end-date-input').value || '';
+      if (!title) return;
+
+      state.habits.push({ id: uid(), title, section: secEl.value, frequency, endDate, history: {} });
+      saveState();
+      closeModal();
+      renderContent();
+      showToast('Hábito creado en ' + getSectionMeta(secEl.value).name);
+    }
+
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      const today = getTodayISO();
+      if (!h.history) h.history = {};
+      if (h.history[today]) delete h.history[today];
+      else h.history[today] = true;
+      saveState();
+      renderContent();
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      saveState();
+      renderContent();
+    }
+
+    // =========================================================================
+    // 4. OBJETIVOS (Probeta de cristal SVG + subobjetivos + micro-pasos)
+    // =========================================================================
+    function viewObjetivos() {
+      return `
+        <section class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="font-serif-editorial text-3xl font-semibold text-[#EFECE6]">Objetivos</h2>
+              <p class="text-sm text-[#9BA398] mt-1">Cada paso que completas llena tu probeta hasta el 100%.</p>
+            </div>
+            <button onclick="openGoalModal()" class="bg-[#4A7C59] hover:bg-[#589169] text-[#EFECE6] text-sm font-medium px-5 py-2.5 rounded-2xl transition shrink-0">
+              + Nuevo objetivo
+            </button>
+          </div>
+
+          ${state.goals.length === 0 ? `
+            <div class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-10 text-center">
+              <p class="font-serif-editorial text-xl text-[#EFECE6]">Aún no tienes objetivos</p>
+              <p class="text-sm text-[#9BA398] mt-1">Crea tu primer objetivo con su probeta personalizada.</p>
+            </div>
+          ` : `
+            <div class="space-y-5">
+              ${state.goals.map(g => {
+                const p = calcGoalProgress(g);
+                return `
+                  <article class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-5 sm:p-7">
+                    <div class="flex flex-col sm:flex-row gap-6">
+                      <div class="flex sm:flex-col items-center justify-center sm:justify-start gap-4 bg-[#111411] rounded-2xl p-4 border border-[#2C332B] shrink-0">
+                        ${renderTestTubeSVG(p.pct, g.color, g.id)}
+                        <div class="sm:hidden">
+                          <p class="text-xs text-[#9BA398]">Progreso actual</p>
+                          <p class="text-2xl font-bold" style="color:${g.color}">${p.pct}%</p>
+                          <p class="text-xs text-[#6F776D]">${p.done} de ${p.total} pasos</p>
+                        </div>
+                      </div>
+
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-3">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-2xl sm:text-3xl leading-none">${escapeHtml(g.emoji || '🎯')}</span>
+                            <h3 class="font-serif-editorial text-2xl font-semibold text-[#EFECE6] truncate">${escapeHtml(g.title)}</h3>
+                          </div>
+                          <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openGoalModal('${g.id}')" class="p-2 rounded-xl text-[#9BA398] hover:bg-[#1F241F] transition" title="Editar objetivo">
+                              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+                            </button>
+                            <button onclick="deleteGoal('${g.id}')" class="p-2 rounded-xl text-[#9BA398] hover:text-[#D6735B] hover:bg-[#D6735B]/15 transition" title="Eliminar objetivo">
+                              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="mt-5 space-y-3">
+                          ${(g.subgoals || []).map(sg => {
+                            const hasMicros = (sg.microsteps || []).length > 0;
+                            const sgDone = hasMicros ? sg.microsteps.every(m => m.completed) : !!sg.completed;
+                            return `
+                              <div class="rounded-2xl border border-[#2C332B] bg-[#111411] p-3.5">
+                                <div class="flex items-start gap-2.5">
+                                  ${hasMicros ? `
+                                    <span class="mt-1 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold text-[#111411] shrink-0" style="background:${sgDone ? g.color : '#3E483D'}">${sgDone ? '✓' : '·'}</span>
+                                  ` : `
+                                    <input type="checkbox" class="custom-check mt-0.5" style="--check-color:${g.color}" ${sg.completed ? 'checked' : ''} onchange="toggleSubgoal('${g.id}','${sg.id}')" />
+                                  `}
+                                  <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-semibold ${sgDone ? 'line-through text-[#6F776D]' : 'text-[#EFECE6]'}">${escapeHtml(sg.title)}</p>
+                                    ${sg.description ? `<p class="text-xs text-[#9BA398] mt-0.5">${escapeHtml(sg.description)}</p>` : ''}
+                                  </div>
+                                  <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="openMicroModal('${g.id}','${sg.id}')" class="text-[11px] font-medium px-2 py-1 rounded-lg bg-[#181C18] border border-[#2C332B] text-[#9BA398] hover:border-[#5B9A6E] hover:text-[#EFECE6] transition">+ Paso</button>
+                                    <button onclick="openSubgoalModal('${g.id}','${sg.id}')" class="p-1 text-[#9BA398] hover:text-[#EFECE6]" title="Editar">
+                                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+                                    </button>
+                                    <button onclick="deleteSubgoal('${g.id}','${sg.id}')" class="p-1 text-[#9BA398] hover:text-[#D6735B]" title="Eliminar">
+                                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                                    </button>
+                                  </div>
+                                </div>
+
+                                ${hasMicros ? `
+                                  <div class="mt-2.5 pl-6 space-y-1.5 border-l-2 ml-2" style="border-color:${g.color}44">
+                                    ${sg.microsteps.map(m => `
+                                      <div class="flex items-center gap-2">
+                                        <input type="checkbox" class="custom-check" style="width:16px;height:16px;min-width:16px;--check-color:${g.color}" ${m.completed ? 'checked' : ''} onchange="toggleMicro('${g.id}','${sg.id}','${m.id}')" />
+                                        <span class="flex-1 text-xs ${m.completed ? 'line-through text-[#6F776D]' : 'text-[#C8CEC6]'}">${escapeHtml(m.title)}</span>
+                                        <button onclick="deleteMicro('${g.id}','${sg.id}','${m.id}')" class="opacity-60 hover:opacity-100 text-[#D6735B] p-0.5" title="Eliminar">
+                                          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                                        </button>
+                                      </div>
+                                    `).join('')}
+                                  </div>
+                                ` : ''}
+                              </div>
+                            `;
+                          }).join('')}
+
+                          <button onclick="openSubgoalModal('${g.id}')" class="w-full py-2.5 rounded-2xl border border-dashed border-[#3E483D] text-xs font-semibold text-[#9BA398] hover:bg-[#1F241F] hover:border-[#5B9A6E] hover:text-[#EFECE6] transition">
+                            + Añadir subobjetivo
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function viewHistorial() {
+      const entries = (state.dailyHistory || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+
+      return `
+        <section class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="font-serif-editorial text-3xl font-semibold text-[#EFECE6]">Historial</h2>
+              <p class="text-sm text-[#9BA398] mt-1">Registro diario de tus círculos de tiempo, con fecha y hora de cierre.</p>
+            </div>
+            <button onclick="saveDayToHistory()" class="bg-[#4A7C59] hover:bg-[#589169] text-[#EFECE6] text-sm font-medium px-5 py-2.5 rounded-2xl transition shrink-0">
+              + Guardar día actual
+            </button>
+          </div>
+
+          ${entries.length === 0 ? `
+            <div class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-10 text-center">
+              <p class="font-serif-editorial text-xl text-[#EFECE6]">Aún no hay días guardados</p>
+              <p class="text-sm text-[#9BA398] mt-1">Pulsa "Guardar día actual" para registrar el círculo y la hora de hoy.</p>
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${entries.map(entry => {
+                const total = entry.totalSeconds || 0;
+                const savedStars = typeof entry.stars === 'number'
+                  ? entry.stars
+                  : (entry.stars && typeof entry.stars.stars === 'number' ? entry.stars.stars : null);
+                return `
+                  <article class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
+                    ${buildHistoryDonutSVG(entry.sections || {})}
+                    <div class="flex-1 w-full min-w-0">
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 class="font-serif-editorial text-lg font-semibold text-[#EFECE6] capitalize">${escapeHtml(entry.dateLabel || entry.date)}</h3>
+                          <p class="text-xs text-[#D9B375] mt-0.5">Guardado a las ${escapeHtml(entry.savedAt || '--:--')}</p>
+                          ${savedStars !== null ? `
+                            <div class="flex items-center gap-1.5 mt-1.5">
+                              <div class="flex items-center gap-0.5">${renderUtilityStarsRow(savedStars, true)}</div>
+                              <span class="text-[11px] font-semibold text-[#D9B375] tabular-nums">${savedStars}/10</span>
+                            </div>
+                          ` : ''}
+                        </div>
+                        <button onclick="deleteHistoryEntry('${entry.id}')" class="p-1.5 rounded-xl text-[#6F776D] hover:text-[#D6735B] hover:bg-[#D6735B]/15 transition" title="Eliminar registro">
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+                        ${HABIT_SECTIONS.map(sec => {
+                          const secVal = (entry.sections && entry.sections[sec.id]) || 0;
+                          const pct = total > 0 ? Math.round((secVal / total) * 100) : 0;
+                          return `
+                            <div class="rounded-2xl p-2.5 border" style="background:${sec.bg};border-color:${sec.border}">
+                              <div class="flex items-center justify-between text-[11px] font-semibold" style="color:${sec.color}">
+                                <span>${sec.name}</span>
+                                <span>${pct}%</span>
+                              </div>
+                              <p class="text-xs font-bold text-[#EFECE6] tabular-nums mt-1">${formatSecondsHMS(secVal)}</p>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function openGoalModal(editId = null) {
+      const g = editId ? state.goals.find(x => x.id === editId) : null;
+      const currentEmoji = g ? g.emoji : '🎯';
+      const currentColor = g ? g.color : '#5B9A6E';
+
+      openModal(g ? 'Editar objetivo' : 'Nuevo objetivo', `
+        <form onsubmit="submitGoal(event, '${editId || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-1.5">Título del objetivo</label>
+            <input id="goal-title" type="text" required value="${escapeHtml(g ? g.title : '')}" placeholder="Ej. Aprender a tocar guitarra"
+              class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-1.5">Emoji (escribe cualquiera o elige uno)</label>
+            <div class="flex items-center gap-2 mb-2">
+              <input id="goal-emoji" type="text" value="${escapeHtml(currentEmoji)}" maxlength="4"
+                class="w-16 text-center text-2xl bg-[#111411] border border-[#2C332B] rounded-2xl py-1.5 text-[#EFECE6] focus:outline-none focus:border-[#5B9A6E]" />
+              <span class="text-xs text-[#6F776D]">Opciones rápidas:</span>
+            </div>
+            <div class="grid grid-cols-9 gap-1.5 bg-[#111411] p-2.5 rounded-2xl border border-[#2C332B] max-h-28 overflow-y-auto">
+              ${QUICK_EMOJIS.map(em => `
+                <button type="button" onclick="document.getElementById('goal-emoji').value='${em}'" class="text-lg hover:bg-[#1F241F] rounded-lg p-1 transition">${em}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-2">Color del líquido de la probeta</label>
+            <div class="flex flex-wrap gap-2">
+              ${LIQUID_COLORS.map(c => `
+                <label class="cursor-pointer" title="${c.name}">
+                  <input type="radio" name="goal-color" value="${c.hex}" ${c.hex === currentColor ? 'checked' : ''} class="peer sr-only" />
+                  <span class="block w-8 h-8 rounded-full border-2 border-[#181C18] ring-2 ring-transparent peer-checked:ring-[#EFECE6] transition" style="background:${c.hex}"></span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-[#4A7C59] hover:bg-[#589169] text-[#EFECE6] font-semibold text-sm py-3 rounded-2xl transition">
+            ${g ? 'Guardar cambios' : 'Crear objetivo'}
+          </button>
+        </form>
+      `);
+    }
+
+    function submitGoal(e, editId) {
+      e.preventDefault();
+      const title = document.getElementById('goal-title').value.trim();
+      const emoji = document.getElementById('goal-emoji').value.trim() || '🎯';
+      const color = (document.querySelector('input[name="goal-color"]:checked') || {}).value || '#5B9A6E';
+      if (!title) return;
+
+      if (editId) {
+        const g = state.goals.find(x => x.id === editId);
+        if (g) { g.title = title; g.emoji = emoji; g.color = color; }
+      } else {
+        state.goals.unshift({ id: uid(), title, emoji, color, subgoals: [] });
+      }
+      saveState();
+      closeModal();
+      renderContent();
+    }
+
+    function deleteGoal(id) {
+      state.goals = state.goals.filter(x => x.id !== id);
+      saveState();
+      renderContent();
+    }
+
+    function openSubgoalModal(goalId, sgId = null) {
+      const g = state.goals.find(x => x.id === goalId);
+      const sg = sgId && g ? g.subgoals.find(x => x.id === sgId) : null;
+      openModal(sg ? 'Editar subobjetivo' : 'Nuevo subobjetivo', `
+        <form onsubmit="submitSubgoal(event, '${goalId}', '${sgId || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-1.5">Título</label>
+            <input id="sg-title" type="text" required value="${escapeHtml(sg ? sg.title : '')}" placeholder="Ej. Terminar el módulo 1"
+              class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#9BA398] uppercase tracking-wider mb-1.5">Descripción (opcional)</label>
+            <textarea id="sg-desc" rows="2" placeholder="Detalles o notas breves..."
+              class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]">${escapeHtml(sg ? sg.description : '')}</textarea>
+          </div>
+          <button type="submit" class="w-full bg-[#4A7C59] text-[#EFECE6] font-semibold text-sm py-3 rounded-2xl">Guardar</button>
+        </form>
+      `);
+    }
+
+    function submitSubgoal(e, goalId, sgId) {
+      e.preventDefault();
+      const g = state.goals.find(x => x.id === goalId);
+      if (!g) return;
+      const title = document.getElementById('sg-title').value.trim();
+      const description = document.getElementById('sg-desc').value.trim();
+      if (!title) return;
+
+      if (sgId) {
+        const sg = g.subgoals.find(x => x.id === sgId);
+        if (sg) { sg.title = title; sg.description = description; }
+      } else {
+        g.subgoals.push({ id: uid(), title, description, completed: false, microsteps: [] });
+      }
+      saveState();
+      closeModal();
+      renderContent();
+    }
+
+    function toggleSubgoal(goalId, sgId) {
+      const g = state.goals.find(x => x.id === goalId);
+      const sg = g ? g.subgoals.find(x => x.id === sgId) : null;
+      if (sg) { sg.completed = !sg.completed; saveState(); renderContent(); }
+    }
+
+    function deleteSubgoal(goalId, sgId) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (g) { g.subgoals = g.subgoals.filter(x => x.id !== sgId); saveState(); renderContent(); }
+    }
+
+    function openMicroModal(goalId, sgId) {
+      openModal('Nuevo micro-paso', `
+        <form onsubmit="submitMicro(event, '${goalId}', '${sgId}')" class="space-y-4">
+          <input id="micro-title" type="text" required placeholder="Ej. Leer 10 páginas"
+            class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+          <button type="submit" class="w-full bg-[#4A7C59] text-[#EFECE6] font-semibold text-sm py-3 rounded-2xl">Añadir micro-paso</button>
+        </form>
+      `);
+    }
+
+    function submitMicro(e, goalId, sgId) {
+      e.preventDefault();
+      const g = state.goals.find(x => x.id === goalId);
+      const sg = g ? g.subgoals.find(x => x.id === sgId) : null;
+      const title = document.getElementById('micro-title').value.trim();
+      if (!sg || !title) return;
+      if (!sg.microsteps) sg.microsteps = [];
+      sg.microsteps.push({ id: uid(), title, completed: false });
+      saveState();
+      closeModal();
+      renderContent();
+    }
+
+    function toggleMicro(goalId, sgId, mId) {
+      const g = state.goals.find(x => x.id === goalId);
+      const sg = g ? g.subgoals.find(x => x.id === sgId) : null;
+      const m = sg ? sg.microsteps.find(x => x.id === mId) : null;
+      if (m) { m.completed = !m.completed; saveState(); renderContent(); }
+    }
+
+    function deleteMicro(goalId, sgId, mId) {
+      const g = state.goals.find(x => x.id === goalId);
+      const sg = g ? g.subgoals.find(x => x.id === sgId) : null;
+      if (sg) { sg.microsteps = sg.microsteps.filter(x => x.id !== mId); saveState(); renderContent(); }
+    }
+
+    // =========================================================================
+    // 5. CALENDARIO
+    // =========================================================================
+    function viewCalendario() {
+      const monthNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      const dayNames = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+      const firstDay = new Date(calendarYear, calendarMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const todayISO = getTodayISO();
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) cells.push(`<div></div>`);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasEvent = state.events.some(e => e.date === iso);
+        const isToday = iso === todayISO;
+        const isSel = iso === selectedCalendarDate;
+        cells.push(`
+          <button onclick="selectCalendarDate('${iso}')"
+            class="aspect-square rounded-2xl flex flex-col items-center justify-center relative text-sm transition
+            ${isSel ? 'bg-[#4A7C59] text-[#EFECE6] font-semibold' : isToday ? 'bg-[#D9B375]/20 text-[#D9B375] font-bold border border-[#D9B375]/40' : 'hover:bg-[#1F241F] text-[#C8CEC6]'}">
+            <span>${d}</span>
+            ${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full absolute bottom-1.5 ${isSel ? 'bg-[#EFECE6]' : 'bg-[#D6735B]'}"></span>` : ''}
+          </button>
+        `);
+      }
+
+      const dayEvents = state.events.filter(e => e.date === selectedCalendarDate);
+
+      return `
+        <section class="space-y-6">
+          <div>
+            <h2 class="font-serif-editorial text-3xl font-semibold text-[#EFECE6]">Calendario</h2>
+            <p class="text-sm text-[#9BA398] mt-1">Planifica tus días y guarda notas breves por fecha.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <div class="lg:col-span-3 bg-[#181C18] rounded-3xl border border-[#2C332B] p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-5">
+                <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-[#1F241F] text-[#9BA398]">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <h3 class="font-serif-editorial text-xl font-semibold text-[#EFECE6]">${monthNames[calendarMonth]} ${calendarYear}</h3>
+                <button onclick="changeMonth(1)" class="p-2 rounded-xl hover:bg-[#1F241F] text-[#9BA398]">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#6F776D] mb-2">
+                ${dayNames.map(dn => `<div>${dn}</div>`).join('')}
+              </div>
+              <div class="grid grid-cols-7 gap-1.5">
+                ${cells.join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-[#181C18] rounded-3xl border border-[#2C332B] p-5 sm:p-6 flex flex-col">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#6F776D]">Día seleccionado</p>
+              <h3 class="font-serif-editorial text-xl font-semibold text-[#EFECE6] mt-1">${selectedCalendarDate}</h3>
+
+              <form onsubmit="addCalendarEvent(event)" class="mt-4 space-y-2.5">
+                <input id="ev-title" type="text" required placeholder="Título del evento o nota"
+                  class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-3.5 py-2 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+                <input id="ev-note" type="text" placeholder="Detalle opcional"
+                  class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-3.5 py-2 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+                <button type="submit" class="w-full bg-[#4A7C59] hover:bg-[#589169] text-[#EFECE6] text-sm font-medium py-2.5 rounded-2xl transition">
+                  + Añadir al día
+                </button>
+              </form>
+
+              <div class="mt-5 space-y-2.5 flex-1">
+                ${dayEvents.length === 0 ? `
+                  <p class="text-sm text-[#6F776D] text-center py-4">Sin eventos para esta fecha.</p>
+                ` : dayEvents.map(ev => `
+                  <div class="p-3 rounded-2xl bg-[#1F241F] border border-[#2C332B] flex items-start justify-between gap-2">
+                    <div>
+                      <p class="text-sm font-semibold text-[#EFECE6]">${escapeHtml(ev.title)}</p>
+                      ${ev.note ? `<p class="text-xs text-[#9BA398] mt-0.5">${escapeHtml(ev.note)}</p>` : ''}
+                    </div>
+                    <button onclick="deleteEvent('${ev.id}')" class="text-[#6F776D] hover:text-[#D6735B] p-1">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function changeMonth(delta) {
+      calendarMonth += delta;
+      if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+      if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+      renderContent();
+    }
+
+    function selectCalendarDate(iso) {
+      selectedCalendarDate = iso;
+      renderContent();
+    }
+
+    function addCalendarEvent(e) {
+      e.preventDefault();
+      const title = document.getElementById('ev-title').value.trim();
+      const note = document.getElementById('ev-note').value.trim();
+      if (!title) return;
+      state.events.push({ id: uid(), date: selectedCalendarDate, title, note });
+      saveState();
+      renderContent();
+      showToast('Evento guardado');
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(x => x.id !== id);
+      saveState();
+      renderContent();
+    }
+
+    // =========================================================================
+    // 6. ÁRBOL DE LA VIDA (SVG orgánico en paleta oscura verde/otoño)
+    // =========================================================================
+    function generateTreeSVG() {
+      const cx = 420;
+      const baseY = 390;
+      const trunkTopY = 265;
+
+      const branchConfigs = [
+        { key: 'social',    label: 'Social',    color: '#D6735B', angleDeg: -148, len: 130 },
+        { key: 'estudios',  label: 'Estudios',  color: '#5B9A6E', angleDeg: -110, len: 138 },
+        { key: 'bienestar', label: 'Bienestar', color: '#9AB056', angleDeg: -70,  len: 138 },
+        { key: 'proyectos', label: 'Proyectos', color: '#DFAB51', angleDeg: -32,  len: 130 }
+      ];
+
+      let paths = '';
+      let labels = '';
+
+      function drawSubBranches(nodes, x1, y1, parentAngle, depth, color) {
+        if (!nodes || nodes.length === 0) return;
+        const spread = Math.max(24, 52 - depth * 10);
+        const len = Math.max(40, 74 - depth * 14);
+        const count = nodes.length;
+
+        nodes.forEach((node, idx) => {
+          const offset = count === 1 ? 0 : (idx / (count - 1) - 0.5) * spread * Math.min(count, 2.2);
+          const angle = parentAngle + offset;
+          const rad = (angle * Math.PI) / 180;
+          const x2 = x1 + Math.cos(rad) * len;
+          const y2 = y1 + Math.sin(rad) * len;
+          const ctrlX = (x1 + x2) / 2 + Math.sin(rad) * 10;
+          const ctrlY = (y1 + y2) / 2 - Math.cos(rad) * 10;
+          const sw = Math.max(1.4, 4.2 - depth * 1.1);
+
+          paths += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" opacity="${Math.max(0.65, 1 - depth * 0.1)}" />`;
+          paths += `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${Math.max(2.6, 4.2 - depth * 0.5)}" fill="${color}" />`;
+
+          const textAnchor = x2 < cx - 10 ? 'end' : x2 > cx + 10 ? 'start' : 'middle';
+          const dx = x2 < cx - 10 ? -6 : x2 > cx + 10 ? 6 : 0;
+          const dy = x2 < cx - 10 || x2 > cx + 10 ? 3 : -7;
+          const fs = Math.max(8.5, 10 - depth * 0.6);
+
+          labels += `<text x="${(x2 + dx).toFixed(1)}" y="${(y2 + dy).toFixed(1)}" text-anchor="${textAnchor}" font-size="${fs}" font-weight="600" fill="#EFECE6">${escapeHtml(node.name)}</text>`;
+
+          if (node.children && node.children.length > 0 && depth < 5) {
+            drawSubBranches(node.children, x2, y2, angle, depth + 1, color);
+          }
+        });
+      }
+
+      branchConfigs.forEach(b => {
+        const rad = (b.angleDeg * Math.PI) / 180;
+        const ex = cx + Math.cos(rad) * b.len;
+        const ey = trunkTopY + Math.sin(rad) * b.len;
+        const ctrlX = cx + Math.cos(rad) * (b.len * 0.45);
+        const ctrlY = trunkTopY + Math.sin(rad) * (b.len * 0.62) + 12;
+
+        paths += `<path d="M ${cx} ${trunkTopY} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${b.color}" stroke-width="6.5" stroke-linecap="round" />`;
+        paths += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5" fill="${b.color}" />`;
+
+        labels += `
+          <rect x="${(ex - 36).toFixed(1)}" y="${(ey - 11).toFixed(1)}" width="72" height="22" rx="11" fill="#181C18" stroke="${b.color}" stroke-width="1.5" />
+          <text x="${ex.toFixed(1)}" y="${(ey + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${b.color}">${b.label}</text>
+        `;
+
+        drawSubBranches(state.tree[b.key] || [], ex, ey, b.angleDeg, 1, b.color);
+      });
+
+      return `
+        <svg viewBox="0 0 840 440" class="w-full h-auto max-h-[460px] select-none" aria-label="Árbol de la Vida">
+          <g stroke="#7A5B44" stroke-linecap="round" fill="none">
+            <path d="M ${cx - 10} ${baseY} Q ${cx - 45} ${baseY + 18} ${cx - 90} ${baseY + 26}" stroke-width="5" />
+            <path d="M ${cx + 10} ${baseY} Q ${cx + 45} ${baseY + 18} ${cx + 90} ${baseY + 26}" stroke-width="5" />
+            <path d="M ${cx - 4} ${baseY + 4} Q ${cx - 24} ${baseY + 24} ${cx - 48} ${baseY + 38}" stroke-width="3.2" />
+            <path d="M ${cx + 4} ${baseY + 4} Q ${cx + 24} ${baseY + 24} ${cx + 48} ${baseY + 38}" stroke-width="3.2" />
+            <path d="M ${cx} ${baseY + 5} L ${cx} ${baseY + 34}" stroke-width="2.4" opacity="0.7" />
+          </g>
+
+          <path d="M ${cx - 22} ${baseY + 6} Q ${cx - 13} 325 ${cx - 10} ${trunkTopY} L ${cx + 10} ${trunkTopY} Q ${cx + 13} 325 ${cx + 22} ${baseY + 6} Z"
+                fill="#5A4231" stroke="#7A5B44" stroke-width="1.5" />
+
+          ${paths}
+          ${labels}
+
+          <rect x="${cx - 34}" y="314" width="68" height="28" rx="14" fill="#181C18" stroke="#D9B375" stroke-width="1.8" />
+          <text x="${cx}" y="332.5" text-anchor="middle" font-size="13" font-weight="800" letter-spacing="2" fill="#EFECE6">VIDA</text>
+        </svg>
+      `;
+    }
+
+    function viewArbol() {
+      return `
+        <section class="space-y-6">
+          <div>
+            <h2 class="font-serif-editorial text-3xl font-semibold text-[#EFECE6]">Árbol de la vida</h2>
+            <p class="text-sm text-[#9BA398] mt-1">Tu mapa personal en crecimiento continuo. Las 4 ramas principales se despliegan abajo cuando quieras editarlas.</p>
+          </div>
+
+          <div class="bg-[#181C18] rounded-3xl border border-[#2C332B] p-3 sm:p-6 overflow-x-auto">
+            ${generateTreeSVG()}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            ${TREE_BRANCHES.map(b => {
+              const isOpen = !!treeCardsOpen[b.key];
+              const nodes = state.tree[b.key] || [];
+              return `
+                <div class="bg-[#181C18] rounded-3xl border overflow-hidden" style="border-color:${b.color}55">
+                  <button onclick="toggleTreeCard('${b.key}')" class="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[#1F241F] transition">
+                    <div class="flex items-center gap-3">
+                      <span class="w-3 h-3 rounded-full" style="background:${b.color}"></span>
+                      <span class="font-serif-editorial text-lg font-semibold" style="color:${b.color}">${b.name}</span>
+                      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background:${b.light};color:${b.color}">${countNodes(nodes)} ramas</span>
+                    </div>
+                    <svg class="w-5 h-5 text-[#9BA398] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="accordion-content ${isOpen ? 'open' : ''}">
+                    <div class="accordion-inner px-5 pb-5">
+                      <div class="border-t border-[#2C332B] pt-3 space-y-2">
+                        ${renderTreeNodesList(b.key, nodes, b.color)}
+                        <button onclick="openAddTreeNodeModal('${b.key}', null)"
+                          class="w-full mt-2 py-2 rounded-2xl border border-dashed text-xs font-semibold transition hover:bg-[#1F241F]"
+                          style="border-color:${b.color}70;color:${b.color}">
+                          + Añadir rama en ${b.name}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function countNodes(nodes) {
+      if (!nodes) return 0;
+      return nodes.reduce((acc, n) => acc + 1 + countNodes(n.children), 0);
+    }
+
+    function renderTreeNodesList(branchKey, nodes, color) {
+      if (!nodes || nodes.length === 0) {
+        return `<p class="text-xs text-[#6F776D] py-1">Sin subramas todavía.</p>`;
+      }
+      return nodes.map(n => `
+        <div class="pl-2.5 border-l-2 space-y-1.5" style="border-color:${color}44">
+          <div class="flex items-center justify-between gap-2 bg-[#1F241F] rounded-xl px-3 py-1.5">
+            <span class="text-xs font-semibold text-[#EFECE6] truncate">${escapeHtml(n.name)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openAddTreeNodeModal('${branchKey}', '${n.id}')" class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-[#141814] border border-[#2C332B] text-[#9BA398] hover:border-[#5B9A6E] hover:text-[#EFECE6]">+ Sub</button>
+              <button onclick="deleteTreeNode('${branchKey}', '${n.id}')" class="text-[#6F776D] hover:text-[#D6735B] p-0.5" title="Eliminar">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+          ${n.children && n.children.length > 0 ? `<div class="ml-2 space-y-1.5">${renderTreeNodesList(branchKey, n.children, color)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleTreeCard(key) {
+      treeCardsOpen[key] = !treeCardsOpen[key];
+      renderContent();
+    }
+
+    function openAddTreeNodeModal(branchKey, parentId) {
+      openModal(parentId ? 'Nueva subrama' : 'Nueva rama principal', `
+        <form onsubmit="submitTreeNode(event, '${branchKey}', '${parentId || ''}')" class="space-y-4">
+          <input id="tree-node-name" type="text" required placeholder="Nombre corto (ej. Lectura diaria)"
+            class="w-full bg-[#111411] border border-[#2C332B] rounded-2xl px-4 py-2.5 text-sm text-[#EFECE6] placeholder-[#6F776D] focus:outline-none focus:border-[#5B9A6E]" />
+          <button type="submit" class="w-full bg-[#4A7C59] text-[#EFECE6] font-semibold text-sm py-3 rounded-2xl">Añadir al árbol</button>
+        </form>
+      `);
+    }
+
+    function addNodeRecursive(nodes, parentId, newNode) {
+      for (const n of nodes) {
+        if (n.id === parentId) {
+          if (!n.children) n.children = [];
+          n.children.push(newNode);
+          return true;
+        }
+        if (n.children && addNodeRecursive(n.children, parentId, newNode)) return true;
+      }
+      return false;
+    }
+
+    function removeNodeRecursive(nodes, targetId) {
+      return nodes
+        .filter(n => n.id !== targetId)
+        .map(n => ({ ...n, children: removeNodeRecursive(n.children || [], targetId) }));
+    }
+
+    function submitTreeNode(e, branchKey, parentId) {
+      e.preventDefault();
+      const name = document.getElementById('tree-node-name').value.trim();
+      if (!name) return;
+      const newNode = { id: uid(), name, children: [] };
+      if (!state.tree[branchKey]) state.tree[branchKey] = [];
+      if (parentId) addNodeRecursive(state.tree[branchKey], parentId, newNode);
+      else state.tree[branchKey].push(newNode);
+      saveState();
+      closeModal();
+      renderContent();
+      showToast('Rama añadida');
+    }
+
+    function deleteTreeNode(branchKey, nodeId) {
+      state.tree[branchKey] = removeNodeRecursive(state.tree[branchKey] || [], nodeId);
+      saveState();
+      renderContent();
+    }
+
+    // =========================================================================
+    // MODAL HELPERS (CON ANIMACIÓN SUAVE)
+    // =========================================================================
+    let modalCloseTimer = null;
+
+    function openModal(title, bodyHtml) {
+      clearTimeout(modalCloseTimer);
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      requestAnimationFrame(() => {
+        overlay.classList.add('modal-open');
+      });
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      if (!overlay) return;
+      overlay.classList.remove('modal-open');
+      clearTimeout(modalCloseTimer);
+      modalCloseTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }, 220);
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN SEGURA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const modalOverlay = document.getElementById('modal-overlay');
+      if (modalOverlay) {
+        modalOverlay.addEventListener('click', (e) => {
+          if (e.target.id === 'modal-overlay') closeModal();
+        });
+      }
+      purgeExpiredHabits();
+      renderNav();
+      renderContent();
+    });
+  </script>
+</body>
+</html>
